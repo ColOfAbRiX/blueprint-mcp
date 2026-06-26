@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+test_output.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project-specific
+test_json_converter.py
+.history/
+.playwright-mcp/
+
+# AI
+.roo

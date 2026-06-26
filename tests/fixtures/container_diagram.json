@@ -1,0 +1,74 @@
+{
+  "diagram_type": "container",
+  "title": "Internet Banking System - Containers",
+  "elements": [
+    {
+      "type": "Person",
+      "alias": "customer",
+      "label": "Customer",
+      "description": "A customer of the bank"
+    },
+    {
+      "type": "Container",
+      "alias": "spa",
+      "label": "Single-Page App",
+      "technology": "JavaScript, Angular",
+      "description": "Provides internet banking functionality via web browser"
+    },
+    {
+      "type": "Container",
+      "alias": "api",
+      "label": "API Application",
+      "technology": "Java, Spring Boot",
+      "description": "Provides internet banking functionality via JSON/HTTPS API"
+    },
+    {
+      "type": "ContainerDb",
+      "alias": "db",
+      "label": "Database",
+      "technology": "Oracle 12c",
+      "description": "Stores user credentials, access logs, etc."
+    },
+    {
+      "type": "SystemExt",
+      "alias": "mainframe",
+      "label": "Mainframe Banking System",
+      "description": "Core banking system"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "customer",
+      "target": "spa",
+      "label": "Uses",
+      "technology": "HTTPS"
+    },
+    {
+      "source": "spa",
+      "target": "api",
+      "label": "Makes API calls to",
+      "technology": "JSON/HTTPS"
+    },
+    {
+      "source": "api",
+      "target": "db",
+      "label": "Reads from and writes to",
+      "technology": "JDBC"
+    },
+    {
+      "source": "api",
+      "target": "mainframe",
+      "label": "Uses",
+      "technology": "XML/HTTPS"
+    }
+  ],
+  "boundaries": [
+    {
+      "type": "SystemBoundary",
+      "alias": "ib",
+      "label": "Internet Banking",
+      "element_aliases": ["spa", "api", "db"]
+    }
+  ],
+  "output_format": "mermaid"
+}

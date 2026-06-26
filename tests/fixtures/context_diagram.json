@@ -1,0 +1,52 @@
+{
+  "diagram_type": "context",
+  "title": "Internet Banking System",
+  "elements": [
+    {
+      "type": "Person",
+      "alias": "customer",
+      "label": "Customer",
+      "description": "A customer of the bank with personal bank accounts"
+    },
+    {
+      "type": "System",
+      "alias": "ib_system",
+      "label": "Internet Banking System",
+      "description": "Allows customers to view account info and make payments"
+    },
+    {
+      "type": "SystemExt",
+      "alias": "email_system",
+      "label": "E-Mail System",
+      "description": "Internal Microsoft Exchange e-mail system"
+    },
+    {
+      "type": "SystemExt",
+      "alias": "mainframe",
+      "label": "Mainframe Banking System",
+      "description": "Stores core banking information about customers, accounts, and transactions"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "customer",
+      "target": "ib_system",
+      "label": "Uses",
+      "technology": "HTTPS"
+    },
+    {
+      "source": "ib_system",
+      "target": "mainframe",
+      "label": "Uses",
+      "technology": "XML/HTTPS"
+    },
+    {
+      "source": "ib_system",
+      "target": "email_system",
+      "label": "Sends e-mails using",
+      "technology": "SMTP"
+    }
+  ],
+  "boundaries": [],
+  "output_format": "mermaid"
+}
