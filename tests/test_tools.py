@@ -2,7 +2,7 @@
 
 import json
 
-from blueprint.tools.create import create_c4_diagram
+from blueprint.tools.create import create_c4_diagram, _translate_error
 from blueprint.tools.reference import get_c4_reference
 from blueprint.tools.scan import scan_codebase
 
@@ -26,6 +26,43 @@ class TestCreateC4DiagramTool:
         )
         parsed = json.loads(result)
         assert "error" in parsed
+
+
+class TestErrorTranslation:
+    """Test the error translation helper."""
+
+    def test_translates_extra_field_error(self):
+        """Should translate 'Extra inputs are not permitted' into clear message."""
+        raw_error = (
+            "JSON diagram schema validation failed\n"
+            "root->SystemContextDiagram->elements[0]->PersonSchema->technology: "
+            "Extra inputs are not permitted"
+        )
+        elements = [{"type": "Person", "alias": "customer", "label": "Customer", "technology": "Browser"}]
+        result = _translate_error(raw_error, elements)
+
+        assert "customer" in result
+        assert "Person" in result
+        assert "technology" in result
+        assert "does not accept" in result
+
+    def test_translates_missing_element_error(self):
+        """Should translate missing element reference into clear message."""
+        raw_error = "Element 'api' was not found"
+        elements = [
+            {"type": "Person", "alias": "user", "label": "User"},
+            {"type": "System", "alias": "app", "label": "App"},
+        ]
+        result = _translate_error(raw_error, elements)
+
+        assert "api" in result
+        assert "not found" in result
+
+    def test_returns_original_when_no_pattern_matches(self):
+        """Should return cleaned-up original error when no pattern matches."""
+        raw_error = "Some unexpected error format"
+        result = _translate_error(raw_error, [])
+        assert "Diagram generation failed" in result
 
 
 class TestScanCodebaseTool:
@@ -73,22 +110,43 @@ class TestGetC4ReferenceTool:
         assert "Context" in result
 
     def test_returns_elements_reference(self):
-        """Should return element reference."""
+        """Should return element reference with field rules."""
         result = get_c4_reference("elements")
         assert "Person" in result
         assert "Container" in result
+        assert "technology" in result  # field rules mention technology
+        assert "do NOT accept" in result  # field rules for context-level elements
 
     def test_returns_diagrams_reference(self):
         """Should return diagram type reference."""
         result = get_c4_reference("diagrams")
         assert "Context" in result
         assert "Container" in result
+        assert "diagram_type value" in result
 
     def test_returns_relationships_reference(self):
         """Should return relationship reference."""
         result = get_c4_reference("relationships")
         assert "source" in result
         assert "target" in result
+        assert "type" in result
+
+    def test_returns_examples_reference(self):
+        """Should return example diagrams for each level."""
+        result = get_c4_reference("examples")
+        assert "Internet Banking System" in result
+        assert "context" in result.lower()
+        assert "container" in result.lower()
+        assert "component" in result.lower()
+        # Should contain valid JSON
+        assert '"diagram_type"' in result
+
+    def test_returns_specific_example(self):
+        """Should include specific example details."""
+        result = get_c4_reference("examples")
+        assert "customer" in result
+        assert "SPA" in result or "Single-Page App" in result
+        assert "SystemBoundary" in result
 
     def test_invalid_topic(self):
         """Should handle unknown topic gracefully."""
