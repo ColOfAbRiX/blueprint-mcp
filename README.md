@@ -12,6 +12,77 @@ Blueprint is a Model Context Protocol (MCP) server that enables AI assistants to
 | `scan_codebase` | Get a structural overview of a project (language, deps, entry points) |
 | `get_c4_reference` | C4 model documentation (element types, diagram types, relationships) |
 
+## What are C4 Diagrams?
+
+The [C4 model](https://c4model.com) is a lean graphical notation technique for modelling software architecture. It uses a hierarchical set of four diagrams at different abstraction levels:
+
+1. **Context (Level 1)** — The big picture: your system, its users, and the external systems it interacts with. Use this to communicate with non-technical stakeholders.
+2. **Container (Level 2)** — Zooms into a system to show the high-level technical building blocks (web apps, mobile apps, databases, message brokers) and how they interact.
+3. **Component (Level 3)** — Zooms into a container to show its major structural components (services, repositories, controllers, etc.) and their responsibilities.
+4. **Code (Level 4)** — Optional: UML class diagrams for individual components. Blueprint does not generate this level.
+
+Blueprint also supports **Deployment** diagrams (how containers are deployed to infrastructure) and **Dynamic** diagrams (runtime interactions and data flow between elements).
+
+## How to Create C4 Diagrams
+
+There are two ways to direct Blueprint to generate a diagram:
+
+### Option 1: Describe Your Architecture in Conversation
+
+Simply describe your system to the AI assistant in natural language. The LLM will extract the relevant C4 elements and relationships, then call `create_c4_diagram` on your behalf. For example:
+
+> *"I need a context diagram for an e-commerce platform. There's a customer who browses products and places orders through a web application. The web app talks to a payment service and an inventory database."*
+
+The assistant will translate this into the structured JSON that Blueprint expects and return a diagram.
+
+### Option 2: Call the Tool Directly with Structured Data
+
+If you prefer precise control, ask the LLM to call `create_c4_diagram` with explicit JSON. First, optionally use `scan_codebase` to get a project overview, or `get_c4_reference` to look up valid element types. Then create the diagram:
+
+```json
+{
+  "diagram_type": "context",
+  "title": "My System",
+  "elements": [
+    {"type": "Person", "alias": "user", "label": "User", "description": "A system user"},
+    {"type": "System", "alias": "myapp", "label": "My Application", "description": "The main system"}
+  ],
+  "relationships": [
+    {"source": "user", "target": "myapp", "label": "Uses", "technology": "HTTPS"}
+  ],
+  "output_format": "mermaid"
+}
+```
+
+**Supported diagram types**: `context`, `container`, `component`, `deployment`, `dynamic`
+
+Use boundaries (`EnterpriseBoundary`, `SystemBoundary`, `ContainerBoundary`) to visually group related elements.
+
+### Rendered Image Output
+
+To get a rendered image (SVG or PNG) instead of just source code, add `render_image` and optionally `image_format`:
+
+```json
+{
+  "diagram_type": "context",
+  "title": "My System",
+  "elements": [
+    {"type": "Person", "alias": "user", "label": "User"},
+    {"type": "System", "alias": "myapp", "label": "My Application"}
+  ],
+  "relationships": [
+    {"source": "user", "target": "myapp", "label": "Uses"}
+  ],
+  "output_format": "mermaid",
+  "render_image": true,
+  "image_format": "svg"
+}
+```
+
+When `render_image` is `true`, the tool returns both the diagram source code and the rendered image. Rendering is powered by [Kroki](https://kroki.io) — no local dependencies required. If rendering fails, the source code is still returned with an error message.
+
+To use a self-hosted Kroki instance, set the `BLUEPRINT_KROKI_URL` environment variable (defaults to `https://kroki.io`).
+
 ## Quick Start
 
 ```bash
@@ -47,26 +118,9 @@ Add to your MCP client settings:
 
 ## Usage
 
-### Create a C4 Context Diagram
-
-The LLM discusses architecture with the user, then calls `create_c4_diagram`:
-
-```json
-{
-  "diagram_type": "context",
-  "title": "My System",
-  "elements": [
-    {"type": "Person", "alias": "user", "label": "User", "description": "System user"},
-    {"type": "System", "alias": "app", "label": "My App", "description": "The main application"}
-  ],
-  "relationships": [
-    {"source": "user", "target": "app", "label": "Uses", "technology": "HTTPS"}
-  ],
-  "output_format": "mermaid"
-}
-```
-
 ### Scan a Codebase
+
+Use `scan_codebase` to get a quick structural overview before diagramming:
 
 ```json
 {
@@ -77,10 +131,24 @@ The LLM discusses architecture with the user, then calls `create_c4_diagram`:
 
 Returns project structure, detected language/framework, dependencies, and entry points.
 
+### Look Up C4 Reference
+
+Use `get_c4_reference` to retrieve documentation on valid element types, diagram types, and relationships:
+
+```json
+{
+  "topic": "all"
+}
+```
+
+Valid topics: `elements`, `diagrams`, `relationships`, `all`.
+
 ## Output Formats
 
-- **Mermaid** (default) — Renders inline in VS Code, GitHub, and many markdown editors
-- **PlantUML** — Full C4-PlantUML macro support, requires external renderer
+| Format | Source code | Rendered image |
+|--------|------------|----------------|
+| **Mermaid** (default) | ✅ Inline in VS Code, GitHub, markdown editors | ✅ SVG / PNG via Kroki |
+| **PlantUML** | ✅ Full C4-PlantUML macro support | ✅ SVG / PNG via Kroki |
 
 ## Development
 

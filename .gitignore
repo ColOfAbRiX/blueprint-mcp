@@ -34,5 +34,8 @@ test_json_converter.py
 .history/
 .playwright-mcp/
 
+# Generated diagrams
+diagrams/
+
 # AI
 .roo

@@ -36,7 +36,9 @@ def create_c4_diagram_tool(
     relationships: list[dict] | None = None,
     boundaries: list[dict] | None = None,
     output_format: str = "mermaid",
-) -> str:
+    render_image: bool = False,
+    image_format: str = "svg",
+) -> str | list:
     """Create a C4 architecture diagram from structured data.
 
     Generates diagram source code (Mermaid or PlantUML) from explicitly
@@ -49,9 +51,12 @@ def create_c4_diagram_tool(
         relationships: List of relationships, each with: source, target, label, technology, direction
         boundaries: List of grouping boundaries, each with: type, alias, label, element_aliases
         output_format: Output format: mermaid (default) or plantuml
+        render_image: If true, render the diagram to an image via Kroki and return it alongside the source code
+        image_format: Image output format when render_image is true: svg (default) or png
 
     Returns:
-        Diagram source code in the requested format.
+        Diagram source code in the requested format. When render_image is true,
+        returns both the source code and the rendered image.
     """
     result = create_c4_diagram(
         diagram_type=diagram_type,
@@ -60,6 +65,8 @@ def create_c4_diagram_tool(
         relationships=relationships or [],
         boundaries=boundaries or [],
         output_format=output_format,
+        render_image=render_image,
+        image_format=image_format,
     )
     return result
 

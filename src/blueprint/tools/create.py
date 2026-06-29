@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 import re
 
+from mcp.server.fastmcp import Image as McpImage
+
 from blueprint.builders.diagram import build_diagram_source
 from blueprint.models import CreateDiagramInput
+from blueprint.renderers import RenderError, get_mime_type, render_diagram
 
 # Field rules per element type — used for clear error messages
 ELEMENT_FIELD_RULES: dict[str, dict] = {
@@ -120,11 +123,14 @@ def _translate_error(error_msg: str, elements: list[dict]) -> str:
     return f"Diagram generation failed: {error_msg}"
 
 
-def create_c4_diagram(**kwargs) -> str:
+def create_c4_diagram(**kwargs) -> str | list:
     """Create a C4 diagram from structured element and relationship data.
 
     Accepts a JSON object with diagram_type, title, elements, relationships,
     and boundaries. Returns the generated diagram source code (Mermaid or PlantUML).
+
+    When ``render_image`` is True, also renders the diagram to an image via
+    Kroki and returns both the source code and the image.
 
     This tool does NOT interpret natural language — the calling LLM is expected
     to extract C4 elements from conversation and pass them as structured data.
@@ -138,7 +144,30 @@ def create_c4_diagram(**kwargs) -> str:
 
     try:
         source = build_diagram_source(input_data)
-        return source
     except Exception as e:
         clear_error = _translate_error(str(e), elements)
         return json.dumps({"error": clear_error})
+
+    # If image rendering was not requested, return source only
+    if not input_data.render_image:
+        return source
+
+    # Render the diagram to an image via Kroki
+    try:
+        image_bytes = render_diagram(
+            source=source,
+            output_format=input_data.output_format,
+            image_format=input_data.image_format,
+        )
+    except RenderError as e:
+        # Return source code + error — never lose work
+        return [
+            source,
+            f"[Rendering failed: {e}]",
+        ]
+
+    mime = get_mime_type(input_data.image_format)
+    return [
+        source,
+        McpImage(data=image_bytes, format=input_data.image_format),
+    ]
