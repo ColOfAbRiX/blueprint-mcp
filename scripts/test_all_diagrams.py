@@ -1,7 +1,7 @@
-"""Generate all 4 C4 diagram types for Blueprint as PNG images.
+"""Generate all 4 C4 diagram types for Blueprint as SVG.
 
 Run: python scripts/test_all_diagrams.py
-Outputs PNG files to diagrams/ directory.
+Outputs SVG files to diagrams/ directory.
 """
 
 import base64
@@ -19,25 +19,24 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 
 def generate(name, title, elements, relationships, boundaries=None):
-    """Generate a diagram, save source and PNG, print result."""
+    """Generate a diagram, save source and SVG, print result."""
     print(f"Generating {name}...")
     result = create_c4_diagram(
-        diagram_type=name if name != "dynamic" else "dynamic",
+        diagram_type=name,
         title=title,
         elements=elements,
         relationships=relationships,
         boundaries=boundaries or [],
         output_format="mermaid",
         render_image=True,
-        image_format="png",
     )
     if isinstance(result, list) and len(result) == 2:
         source = result[0]
         image = result[1]
         (OUTPUT_DIR / f"{name}.mmd").write_text(source, encoding="utf-8")
         img_bytes = base64.b64decode(image.data) if isinstance(image.data, str) else image.data
-        (OUTPUT_DIR / f"{name}.png").write_bytes(img_bytes)
-        print(f"  [OK] {name}.png ({len(img_bytes)} bytes)")
+        (OUTPUT_DIR / f"{name}.svg").write_bytes(img_bytes)
+        print(f"  [OK] {name}.svg ({len(img_bytes)} bytes)")
     else:
         print(f"  [FAIL] {str(result)[:200]}")
 
@@ -143,18 +142,18 @@ generate(
         {"type": "Container", "alias": "mcp_client", "label": "MCP Client", "description": "AI assistant", "technology": "MCP SDK"},
         {"type": "Container", "alias": "server", "label": "Blueprint Server", "description": "MCP server", "technology": "Python, FastMCP"},
         {"type": "Container", "alias": "builder", "label": "Diagram Builder", "description": "Generates source code", "technology": "c4-diagrams"},
-        {"type": "Container", "alias": "renderer", "label": "Kroki Renderer", "description": "Renders to PNG", "technology": "httpx"},
+        {"type": "Container", "alias": "renderer", "label": "Kroki Renderer", "description": "Renders to SVG", "technology": "httpx"},
         {"type": "SystemExt", "alias": "kroki", "label": "Kroki", "description": "Remote rendering service"},
     ],
     [
         {"source": "developer", "target": "mcp_client", "label": "1. Describe system"},
         {"source": "mcp_client", "target": "server", "label": "2. Call create_c4_diagram", "technology": "MCP/stdio"},
         {"source": "server", "target": "builder", "label": "3. Generate Mermaid source"},
-        {"source": "server", "target": "renderer", "label": "4. Request image render"},
+        {"source": "server", "target": "renderer", "label": "4. Request SVG render"},
         {"source": "renderer", "target": "kroki", "label": "5. POST source code", "technology": "HTTPS"},
-        {"source": "kroki", "target": "renderer", "label": "6. Return PNG bytes"},
+        {"source": "kroki", "target": "renderer", "label": "6. Return SVG bytes"},
         {"source": "renderer", "target": "server", "label": "7. Return image"},
-        {"source": "server", "target": "mcp_client", "label": "8. Return source + image", "technology": "MCP/stdio"},
+        {"source": "server", "target": "mcp_client", "label": "8. Return source + SVG", "technology": "MCP/stdio"},
     ],
 )
 

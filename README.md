@@ -58,9 +58,9 @@ If you prefer precise control, ask the LLM to call `create_c4_diagram` with expl
 
 Use boundaries (`EnterpriseBoundary`, `SystemBoundary`, `ContainerBoundary`) to visually group related elements.
 
-### Rendered Image Output
+### Rendered SVG Output
 
-To get a rendered image (SVG or PNG) instead of just source code, add `render_image` and optionally `image_format`:
+To get a rendered SVG image alongside the source code, set `render_image` to `true`:
 
 ```json
 {
@@ -74,12 +74,11 @@ To get a rendered image (SVG or PNG) instead of just source code, add `render_im
     {"source": "user", "target": "myapp", "label": "Uses"}
   ],
   "output_format": "mermaid",
-  "render_image": true,
-  "image_format": "svg"
+  "render_image": true
 }
 ```
 
-When `render_image` is `true`, the tool returns both the diagram source code and the rendered image. Rendering is powered by [Kroki](https://kroki.io) — no local dependencies required. If rendering fails, the source code is still returned with an error message.
+When `render_image` is `true`, the tool returns both the diagram source code and the rendered SVG. SVG is vector-based — it scales to any size without quality loss and renders inline in VS Code, GitHub, and most markdown editors. Rendering is powered by [Kroki](https://kroki.io) — no local dependencies required. If rendering fails, the source code is still returned with an error message.
 
 To use a self-hosted Kroki instance, set the `BLUEPRINT_KROKI_URL` environment variable (defaults to `https://kroki.io`).
 
@@ -145,10 +144,10 @@ Valid topics: `elements`, `diagrams`, `relationships`, `all`.
 
 ## Output Formats
 
-| Format | Source code | Rendered image |
-|--------|------------|----------------|
-| **Mermaid** (default) | ✅ Inline in VS Code, GitHub, markdown editors | ✅ SVG / PNG via Kroki |
-| **PlantUML** | ✅ Full C4-PlantUML macro support | ✅ SVG / PNG via Kroki |
+| Format | Source code | Rendered SVG |
+|--------|------------|--------------|
+| **Mermaid** (default) | ✅ Inline in VS Code, GitHub, markdown editors | ✅ Via Kroki |
+| **PlantUML** | ✅ Full C4-PlantUML macro support | ✅ Via Kroki |
 
 ## Development
 

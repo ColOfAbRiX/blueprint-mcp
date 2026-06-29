@@ -9,7 +9,7 @@ from mcp.server.fastmcp import Image as McpImage
 
 from blueprint.builders.diagram import build_diagram_source
 from blueprint.models import CreateDiagramInput
-from blueprint.renderers import RenderError, get_mime_type, render_diagram
+from blueprint.renderers import RenderError, render_diagram_svg
 
 # Field rules per element type — used for clear error messages
 ELEMENT_FIELD_RULES: dict[str, dict] = {
@@ -152,12 +152,11 @@ def create_c4_diagram(**kwargs) -> str | list:
     if not input_data.render_image:
         return source
 
-    # Render the diagram to an image via Kroki
+    # Render the diagram to SVG via Kroki
     try:
-        image_bytes = render_diagram(
+        svg_bytes = render_diagram_svg(
             source=source,
             output_format=input_data.output_format,
-            image_format=input_data.image_format,
         )
     except RenderError as e:
         # Return source code + error — never lose work
@@ -166,8 +165,7 @@ def create_c4_diagram(**kwargs) -> str | list:
             f"[Rendering failed: {e}]",
         ]
 
-    mime = get_mime_type(input_data.image_format)
     return [
         source,
-        McpImage(data=image_bytes, format=input_data.image_format),
+        McpImage(data=svg_bytes, format="svg"),
     ]

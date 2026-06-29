@@ -112,11 +112,7 @@ class CreateDiagramInput(BaseModel):
     )
     render_image: bool = Field(
         default=False,
-        description="If true, render the diagram to an image via Kroki and return it alongside the source code",
-    )
-    image_format: Literal["svg", "png"] = Field(
-        default="svg",
-        description="Image output format when render_image is true: svg (default) or png",
+        description="If true, render the diagram to SVG via Kroki and return it alongside the source code",
     )
 
 
