@@ -8,6 +8,7 @@ import re
 from mcp.server.fastmcp import Image as McpImage
 
 from blueprint.builders.diagram import build_diagram_source
+from blueprint.builders.structurizr import build_structurizr_source
 from blueprint.models import CreateDiagramInput
 from blueprint.renderers import RenderError, render_diagram_svg
 
@@ -152,11 +153,13 @@ def create_c4_diagram(**kwargs) -> str | list:
     if not input_data.render_image:
         return source
 
-    # Render the diagram to SVG via Kroki
+    # Render the diagram to SVG via Kroki using Structurizr DSL
+    # (Structurizr produces the best C4 layouts)
     try:
+        structurizr_source = build_structurizr_source(input_data)
         svg_bytes = render_diagram_svg(
-            source=source,
-            output_format=input_data.output_format,
+            source=structurizr_source,
+            output_format="structurizr",
         )
     except RenderError as e:
         # Return source code + error — never lose work

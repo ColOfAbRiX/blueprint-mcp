@@ -84,19 +84,22 @@ To use a self-hosted Kroki instance, set the `BLUEPRINT_KROKI_URL` environment v
 
 ## Quick Start
 
+Blueprint uses [uv](https://docs.astral.sh/uv/) for zero-config setup — no manual virtual environment needed.
+
 ```bash
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
+# Install uv (if not already installed)
 
-# Install
-pip install -e ".[dev]"
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Run tests
-pytest
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 
-# Start the MCP server
-python -m blueprint.server
+# Start the MCP server (dependencies are installed automatically)
+uv run blueprint
+
+# Run tests (includes dev dependencies)
+uv run --extra dev pytest
 ```
 
 ## MCP Client Configuration
@@ -107,9 +110,8 @@ Add to your MCP client settings:
 {
   "mcpServers": {
     "blueprint": {
-      "command": "python",
-      "args": ["-m", "blueprint.server"],
-      "cwd": "/path/to/blueprint"
+      "command": "uv",
+      "args": ["run", "blueprint"]
     }
   }
 }
@@ -152,14 +154,11 @@ Valid topics: `elements`, `diagrams`, `relationships`, `all`.
 ## Development
 
 ```bash
-# Install with dev dependencies
-pip install -e ".[dev]"
-
 # Run tests
-pytest
+uv run --extra dev pytest
 
 # Run tests with verbose output
-pytest -v
+uv run --extra dev pytest -v
 ```
 
 ## License

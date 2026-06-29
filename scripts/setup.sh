@@ -1,30 +1,24 @@
 #!/usr/bin/env bash
-# Create and initialize the Python virtual environment for Blueprint.
+# Setup script for Blueprint — installs uv if needed, then syncs dependencies.
 # Usage: ./scripts/setup.sh
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-VENV_DIR="$PROJECT_DIR/.venv"
 
 cd "$PROJECT_DIR"
 
-echo "==> Creating virtual environment in $VENV_DIR ..."
-python -m venv "$VENV_DIR"
+if ! command -v uv &>/dev/null; then
+    echo "==> Installing uv ..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+fi
 
-echo "==> Activating virtual environment ..."
-# shellcheck disable=SC1091
-source "$VENV_DIR/bin/activate"
-
-echo "==> Upgrading pip ..."
-pip install --upgrade pip
-
-echo "==> Installing project in editable mode with dev dependencies ..."
-pip install -e ".[dev]"
+echo "==> Syncing dependencies ..."
+uv sync --all-extras
 
 echo ""
 echo "==> Setup complete!"
-echo "    Activate with:  source .venv/bin/activate"
-echo "    Run tests:      pytest"
-echo "    Start server:   python -m blueprint.server"
+echo "    Run tests:      uv run --extra dev pytest"
+echo "    Start server:   uv run blueprint"

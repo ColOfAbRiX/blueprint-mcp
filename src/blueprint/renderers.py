@@ -20,6 +20,7 @@ _DEFAULT_KROKI_URL = "https://kroki.io"
 _FORMAT_TO_KROKI_TYPE: dict[str, str] = {
     "mermaid": "mermaid",
     "plantuml": "plantuml",
+    "structurizr": "structurizr",
 }
 
 
